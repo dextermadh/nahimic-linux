@@ -56,5 +56,7 @@
   "Maximize": "Maximizar / Restaurar",
   "Close": "Cerrar",
   "系统未确认设置，已重新读取当前状态。": "El sistema no confirmó el cambio. Se ha vuelto a leer el estado actual.",
-  "正在等待内置扬声器，其他输出可正常使用": "Esperando los altavoces integrados. Las demás salidas siguen disponibles."
+  "正在等待内置扬声器，其他输出可正常使用": "Esperando los altavoces integrados. Las demás salidas siguen disponibles.",
+  "Smart": "Inteligente",
+  "Smart: {profile}": "Inteligente: {profile}"
 }

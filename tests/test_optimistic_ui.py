@@ -34,6 +34,8 @@ class AudioBackend:
         return self.settings()
     def profile(self, value):
         if self.reject == 'profile': raise RuntimeError('profile rejected')
+        self.data['smart'] = value == 'Smart'
+        if value == 'Smart': return self.settings()
         self.data['profile']=value
         for key,item in self.data['settings'].items():
             if 'GainDB' in key: item['value'] = 2
@@ -117,5 +119,14 @@ class OptimisticUITest(unittest.TestCase):
         p.apply_status(p.backend.status())
         self.assertFalse(p.mute.isChecked());self.assertTrue(p.error_message)
         self.assertNotIn('muted',p.awaiting_state)
+
+    def test_smart_stays_selected_and_reloads_the_profile_it_picked(self):
+        p=self.panel;p.modes['Smart'].click();self.drain()
+        self.assertTrue(p.modes['Smart'].isChecked())
+        p.backend.data['profile']='Movie';p.backend.data['settings']['kSet_BassBoostGainDB']['value']=5
+        p.backend.state.update(smart=True,smart_profile='Movie');p.refresh();self.drain()
+        self.assertEqual(p.values['kSet_BassBoostGainDB'].value(),5)
+        self.assertTrue(p.modes['Smart'].isChecked());self.assertIn(':',p.status.text())
+        p.modes['Music'].click();self.drain();self.assertTrue(p.modes['Music'].isChecked())
 
 if __name__ == '__main__': unittest.main()

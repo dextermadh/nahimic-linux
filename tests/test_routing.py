@@ -226,6 +226,18 @@ class RoutingTest(unittest.TestCase):
         self.assertIsNone(device_settings(hdmi))
         self.assertFalse(supported_speaker(hdmi, self.cards))
 
+    def test_loq_15irh8_uses_its_own_tuning_with_lenovo_profiles(self):
+        from desktop_audio import runtime_files
+        sink = self.physical
+        sink['properties']['alsa.components'] = 'HDA:10ec0257,17aa3bf2,00100001 HDA:8086281f,80860101,00100000'
+        sink['active_port'] = 'analog-output-speaker'
+        self.assertEqual(device_settings(sink), '17AA3BF2_InternalSpeakers.nsx')
+        self.assertEqual(runtime_files(sink)[2], 'factory-17AA3DCB')
+        self.card['ports'] = {'analog-output-headphones': {'type': 'Headphones', 'availability': 'not available'}}
+        self.assertTrue(supported_speaker(sink, self.cards))
+        self.card['ports']['analog-output-headphones']['availability'] = 'available'
+        self.assertFalse(supported_speaker(sink, self.cards))
+
     def test_loq_15irx10_uses_ds575151_only_on_speakers(self):
         from desktop_audio import runtime_files
         sink = self.physical

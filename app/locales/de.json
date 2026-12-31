@@ -56,5 +56,7 @@
   "Maximize": "Maximieren / Wiederherstellen",
   "Close": "Schließen",
   "系统未确认设置，已重新读取当前状态。": "Das System hat die Änderung nicht bestätigt. Der aktuelle Status wurde neu geladen.",
-  "正在等待内置扬声器，其他输出可正常使用": "Warte auf integrierte Lautsprecher. Andere Ausgänge bleiben verfügbar."
+  "正在等待内置扬声器，其他输出可正常使用": "Warte auf integrierte Lautsprecher. Andere Ausgänge bleiben verfügbar.",
+  "Smart": "Smart",
+  "Smart: {profile}": "Smart: {profile}"
 }

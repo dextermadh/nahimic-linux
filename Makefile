@@ -29,4 +29,9 @@ install: all
 	install -Dm644 LICENSE $(DESTDIR)$(PREFIX)/share/licenses/nahimic-linux/LICENSE
 	install -Dm644 packaging/LicenseRef-Nahimic $(DESTDIR)$(PREFIX)/share/licenses/nahimic-linux/LicenseRef-Nahimic
 	install -Dm644 README.md $(DESTDIR)$(PREFIX)/share/doc/nahimic-linux/README.md
+rpm:
+	mkdir -p rpmbuild/SOURCES
+	git ls-files -co --exclude-standard | tar --transform 's,^,nahimic-linux/,' -czf rpmbuild/SOURCES/nahimic-linux.tar.gz -T -
+	rpmbuild -bb --undefine=_disable_source_fetch --define '_topdir $(CURDIR)/rpmbuild' packaging/nahimic-linux.spec
+.PHONY: all install rpm
 SHELL := /bin/bash
