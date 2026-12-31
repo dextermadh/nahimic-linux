@@ -3,7 +3,7 @@
 
 Name:           nahimic-linux
 Version:        0.3.10
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Nahimic speaker effects and equalizer for supported laptops
 License:        MIT AND LicenseRef-Nahimic
 URL:            https://github.com/wearzdk/nahimic-linux
@@ -49,7 +49,7 @@ python3 packaging/extract_runtime.py %{SOURCE1} %{SOURCE2} runtime
 %install
 %make_install PREFIX=%{_prefix}
 install -d %{buildroot}%{_datadir}/%{name}
-cp -r runtime/{vendor,vendor-apo3,factory,factory-17AA3DCB,factory-uniwill,factory-apo3} %{buildroot}%{_datadir}/%{name}/
+cp -r runtime/{vendor,vendor-apo3,factory,factory-17AA3DCB,factory-lenovo1,factory-uniwill,factory-apo3} %{buildroot}%{_datadir}/%{name}/
 
 # The service is enabled per user on first launch or next login.
 %preun

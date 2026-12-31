@@ -24,6 +24,8 @@ yay -S nahimic-linux
 
 **Lenovo LOQ 15IRX10（83JE）** 使用 Realtek ALC257（子系统 ID `17AA3DCB`），其专用扬声器配置已与联想 DS575151 逐文件核对。详见[初步实机验证记录](docs/loq-15irx10.md)。
 
+**其他联想笔记本：** 应用还支持 Nahimic 官方安装包中带有扬声器配置的全部联想笔记本，连同上述机型共 114 款，其中大多数尚未经过实机验证。请查看[机型列表](docs/lenovo-models.md)。
+
 ## 使用 AI 助手安装或适配
 
 可将以下内容发送给 Claude Code、Codex 等 AI 编程助手：

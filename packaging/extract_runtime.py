@@ -44,6 +44,8 @@ def extract(swc, settings, output):
             for name, member in settings_cabs.items():
                 (work / name).write_bytes(archive.read(member))
                 subprocess.run(["cabextract", "-q", "-d", str(work / "factory"), str(work / name)], check=True)
+            (work / "settings-lenovo1.cab").write_bytes(
+                archive.read("Drivers\\EXT\\Lenovo\\APO4\\NH3ProductSettings1.cab"))
             (work / "settings-uniwill.cab").write_bytes(
                 archive.read("Drivers\\EXT\\Uniwill\\APO4\\NH3CNXTProductSettings0.cab"))
         # Uniwill models ship their own factory settings set.
@@ -53,6 +55,8 @@ def extract(swc, settings, output):
         loq = work / "factory-17AA3DCB"
         subprocess.run(["cabextract", "-q", "-d", str(loq), str(work / "settings-lenovo0.cab")], check=True)
         shutil.copyfile(work / "factory/Global.nsx", loq / "Global.nsx")
+        # Newer Lenovo models have their own profiles as well as their own device settings.
+        subprocess.run(["cabextract", "-q", "-d", str(work / "factory-lenovo1"), str(work / "settings-lenovo1.cab")], check=True)
         for name, expected in manifest.items():
             group, relative = name.split("/", 1)
             source = work / ("swc" if group == "vendor" else group) / relative

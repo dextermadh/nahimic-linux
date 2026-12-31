@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from desktop_audio import SUPPORTED_SPEAKERS, atomic_json, pulse, speaker_endpoint, supported_speaker, runtime_files, runtime_generation
+from desktop_audio import atomic_json, pulse, speaker_endpoint, supported_speaker, runtime_files, runtime_generation
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "nahimic-linux"
@@ -20,8 +20,8 @@ def detect():
     sinks = json.loads(pulse("--format=json", "list", "sinks"))
     matches = [s for s in sinks if speaker_endpoint(s)]
     if len(matches) != 1:
-        supported = ", ".join(settings.split("_")[0] for settings in SUPPORTED_SPEAKERS.values()) + ", 1462CC35"
-        raise RuntimeError(f"No supported speaker or line output found (supported: {supported}). Select the speaker output and try again.")
+        found = ", ".join(sorted({s.get("properties", {}).get("alsa.components", "") for s in sinks} - {""})) or "none"
+        raise RuntimeError(f"No supported speaker or line output found (detected: {found}). Select the speaker output and try again, or see the supported models in README.md.")
     return matches[0]["name"]
 
 

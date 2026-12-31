@@ -57,15 +57,13 @@ class OutputUnavailable(RuntimeError):
 
 # Hardware-matched built-in speakers and the factory device settings each one
 # imports. Adding an entry requires a verified hardware ID, output port and
-# local playback test; see AGENTS.md.
+# local playback test, or a vendor mapping as below; see AGENTS.md.
 SUPPORTED_SPEAKERS = {
     "hda:14f11f87,1d05e022,": "1D05E022_Speakers.nsx",
     "hda:14f11f87,1d05304a,": "1D05304A_1D05304AB5500100_Speakers.nsx",
     "hda:10ec0256,1d05e004,": "1D05E004_InternalSpeakers.nsx",
     "hda:10ec0257,17aa38d4,": "17AA38D4_InternalSpeakers.nsx",
-    "hda:10ec0257,17aa3bf2,": "17AA3BF2_InternalSpeakers.nsx",
     "hda:10ec0257,17aa3cb2,": "17AA3CB2_InternalSpeakers.nsx",
-    "hda:10ec0257,17aa3dcb,": "17AA3DCB_InternalSpeakers.nsx",
     "hda:10ec0274,146213e1,": "146213E1_InternalSpeakers.nsx",
 }
 
@@ -75,11 +73,39 @@ LINE_OUT_COMPONENT = "hda:10ec1220,1462cc35,"
 
 # Models whose factory settings differ from the shared APO4 set.
 DEVICE_FACTORIES = {
-    # Both LOQ models come from the same Lenovo cabinet and share its profiles.
-    "17AA3BF2_InternalSpeakers.nsx": "factory-17AA3DCB",
-    "17AA3DCB_InternalSpeakers.nsx": "factory-17AA3DCB",
     "1D05304A_1D05304AB5500100_Speakers.nsx": "factory-uniwill",
 }
+
+# Nahimic's own Lenovo mapping (AVoluteNH3Ext.inf in the pinned restore tool): each codec
+# and 17AA subsystem has its own settings file. Only the models in AGENTS.md were tried on hardware.
+LENOVO_SPEAKERS = {
+    "factory-17AA3DCB": {
+        "10ec0257": """
+            38d2 38d3 3961 3962 3987 39d5 39e4 39e5 39e6 39e8 39e9 3bf2 3bf3
+            3bf4 3bf5 3bfa 3bfb 3c05 3c22 3cb3 3cb4 3cb5 3cb8 3cbc 3cbd 3cbe
+            3cbf 3d9c 3d9d 3dbc 3dcb 3ddd 3f14 3f17""",
+        "10ec0287": """
+            3841 3845 3846 3847 3850 3851 3854 3855 3859 386e 386f 3874 3877
+            3878 3883 3884 3886 38a5 38a7 38a8 38b4 38b5 38b6 38b7 38c3 38cb
+            38cd 38df 38e0 392c 392d""",
+    },
+    "factory-lenovo1": {
+        "10ec0257": """
+            3dcc 3dfa 3e04 3e05 3e16 3e1c 3e1d 8033 803a 8098 809c 80a1 80b9
+            80bc 80c5 80fb 8109 8111 8130 8135""",
+        "10ec0287": """
+            3906 3907 3908 3926 3927 3928 392e 3932 3933 3934 3935 3936 3937
+            3938 3939 3953 3956 395a 395b 395d 395e 3963 3964 3965 3966 3968
+            3969""",
+    },
+}
+for _factory, _codecs in LENOVO_SPEAKERS.items():
+    for _codec, _models in _codecs.items():
+        for _model in _models.split():
+            _settings = f"17AA{_model.upper()}_InternalSpeakers.nsx"
+            SUPPORTED_SPEAKERS[f"hda:{_codec},17aa{_model},"] = _settings
+            DEVICE_FACTORIES[_settings] = _factory
+
 
 def runtime_generation(sink):
     return "apo3" if LINE_OUT_COMPONENT in sink.get("properties", {}).get("alsa.components", "").lower() else "apo4"

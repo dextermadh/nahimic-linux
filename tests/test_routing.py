@@ -260,6 +260,23 @@ class RoutingTest(unittest.TestCase):
         sink['properties']['alsa.components'] = 'HDA:10ec0257,17aa3cb2,00100001'
         self.assertEqual(runtime_files(sink)[2], 'factory')
 
+    def test_every_lenovo_model_uses_its_own_pinned_settings(self):
+        from desktop_audio import SUPPORTED_SPEAKERS, runtime_files
+        manifest = json.loads((Path(__file__).resolve().parents[1] / 'packaging/runtime-sha256.json').read_text())
+        lenovo = {prefix: name for prefix, name in SUPPORTED_SPEAKERS.items() if ',17aa' in prefix}
+        self.assertEqual(len(lenovo), 114)
+        for prefix, name in lenovo.items():
+            sink = {'active_port': 'analog-output-speaker',
+                    'properties': {'alsa.components': prefix.upper() + '00100001'}}
+            self.assertEqual(device_settings(sink), prefix[13:21].upper() + '_InternalSpeakers.nsx')
+            factory = runtime_files(sink)[2]
+            for path in ('Global.nsx', 'Metadata.nsx', 'Devices/' + name, 'AudioProfiles/Music.nsx',
+                         'AudioProfiles/Movie.nsx', 'AudioProfiles/Gaming.nsx', 'AudioProfiles/Communication.nsx'):
+                self.assertIn(f'{factory}/{path}', manifest)
+        # The same subsystem on another codec is a different laptop.
+        sink['properties']['alsa.components'] = 'HDA:10ec0287,17aa3bf2,00100001'
+        self.assertIsNone(device_settings(sink))
+
     def test_canglong_m6dr55xx_uses_uniwill_factory(self):
         from desktop_audio import runtime_files
         sink = {'name': 'speaker', 'active_port': 'analog-output-speaker',

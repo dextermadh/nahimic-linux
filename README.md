@@ -36,6 +36,8 @@ The **Lenovo LOQ 15IRX10 (83JE)** uses Realtek ALC257, subsystem ID `17AA3DCB`. 
 
 The **Lenovo LOQ 15IRH8 (82XV)** uses Realtek ALC257, subsystem ID `17AA3BF2`. Its own speaker settings come from the same Lenovo cabinet as the 15IRX10. Playback on the physical speakers has not been validated yet.
 
+**Other Lenovo laptops:** the app also supports every Lenovo laptop that has speaker settings in Nahimic's official package, 114 in total including the ones above. Most have not been tried on real hardware. [Check whether yours is listed](docs/lenovo-models.md).
+
 ## Recommended: let an AI assistant install or adapt it
 
 Send this prompt to Claude Code, Codex, or another AI coding assistant:
