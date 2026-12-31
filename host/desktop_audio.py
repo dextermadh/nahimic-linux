@@ -4,6 +4,9 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import time
+
+from smart import choose
 
 
 def pulse(*args):
@@ -60,6 +63,7 @@ SUPPORTED_SPEAKERS = {
     "hda:14f11f87,1d05304a,": "1D05304A_1D05304AB5500100_Speakers.nsx",
     "hda:10ec0256,1d05e004,": "1D05E004_InternalSpeakers.nsx",
     "hda:10ec0257,17aa38d4,": "17AA38D4_InternalSpeakers.nsx",
+    "hda:10ec0257,17aa3bf2,": "17AA3BF2_InternalSpeakers.nsx",
     "hda:10ec0257,17aa3cb2,": "17AA3CB2_InternalSpeakers.nsx",
     "hda:10ec0257,17aa3dcb,": "17AA3DCB_InternalSpeakers.nsx",
     "hda:10ec0274,146213e1,": "146213E1_InternalSpeakers.nsx",
@@ -71,6 +75,8 @@ LINE_OUT_COMPONENT = "hda:10ec1220,1462cc35,"
 
 # Models whose factory settings differ from the shared APO4 set.
 DEVICE_FACTORIES = {
+    # Both LOQ models come from the same Lenovo cabinet and share its profiles.
+    "17AA3BF2_InternalSpeakers.nsx": "factory-17AA3DCB",
     "17AA3DCB_InternalSpeakers.nsx": "factory-17AA3DCB",
     "1D05304A_1D05304AB5500100_Speakers.nsx": "factory-uniwill",
 }
@@ -148,11 +154,14 @@ def supported_speaker(sink, cards):
 
 
 class DesktopAudio:
-    def __init__(self, work, sink, target):
+    def __init__(self, work, sink, target, switch_profile=None):
         self.work, self.sink, self.target = Path(work), sink, target
         self.enabled = None
         self.node_id = None
         self.last_status = None
+        self.switch_profile = switch_profile
+        self.profile = self.wanted = None
+        self.switch_at = 0
 
     def sinks(self):
         return {s["name"]: s for s in json.loads(pulse("--format=json", "list", "sinks"))}
@@ -165,6 +174,20 @@ class DesktopAudio:
                         "filter.smart.disabled", json.dumps(not enabled), "Spa:String:JSON"],
                        check=True, capture_output=True, text=True, timeout=5)
         self.enabled = enabled
+
+    def follow_applications(self, applications):
+        wanted = choose(applications)
+        if wanted != self.wanted:
+            # Wait before switching so short sounds do not flip the profile.
+            self.wanted, self.switch_at = wanted, time.monotonic() + 2
+        elif wanted and wanted != self.profile and time.monotonic() >= self.switch_at:
+            try:
+                self.switch_profile(wanted)
+                self.profile = wanted
+            except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                # A failed switch must not stop playback.
+                print(f"Smart profile switch failed: {error}", flush=True)
+                self.switch_at = time.monotonic() + 30
 
     def tick(self, initializing=False):
         preferences = json.loads((self.work / "preferences.json").read_text())
@@ -202,8 +225,14 @@ class DesktopAudio:
         if renderers[0]["sink"] not in (physical["index"], 4294967295):
             raise RuntimeError("Effect playback is linked to an unexpected device")
         active = enabled and linked and bool(applications)
+        smart = preferences.get("smart") is True
+        if not smart:
+            self.profile = self.wanted = None
+        elif enabled and self.switch_profile and not initializing:
+            self.follow_applications(applications)
         status = {"enabled": enabled, "active": active, "volume": round(max(actual[0]) / 65536 * 100),
-                  "muted": actual[1], "applications": len(applications), "output": physical["description"]}
+                  "muted": actual[1], "applications": len(applications), "output": physical["description"],
+                  "smart": smart, "smart_profile": self.profile}
         if status != self.last_status:
             atomic_json(self.work / "desktop-state.json", status)
             self.last_status = status

@@ -223,8 +223,8 @@ class Panel(QMainWindow):
         self.profiles = QFrame(); self.profiles.setObjectName('profileBar')
         profile_layout = QHBoxLayout(self.profiles); profile_layout.setContentsMargins(0,0,0,0); profile_layout.setSpacing(1)
         group = QButtonGroup(self); group.setExclusive(True)
-        for name in ('Music','Movie','Communication','Gaming'):
-            button = ProfileButton(); button.setText(PROFILES[name][0]); button.setIcon(QIcon(str(ASSETS/(name+'30x30.png'))))
+        for name in ('Music','Movie','Communication','Gaming','Smart'):
+            button = ProfileButton(); button.setText(PROFILES[name][0] if name in PROFILES else name); button.setIcon(QIcon(str(ASSETS/(name+'30x30.png'))))
             button.setIconSize(QSize(30,30)); button.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
             button.setCheckable(True); button.setFixedHeight(82); button.setMinimumWidth(100)
             button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -401,7 +401,10 @@ class Panel(QMainWindow):
             if not self.busy_timer.isActive(): self.show_pending_status()
         elif self.last_status:
             result = self.last_status
-            if result['ready']:
+            if result['ready'] and result['active'] and result.get('smart_profile'):
+                self.translations.bind(self.status, 'text', 'Smart: {profile}',
+                    profile=self.translations.text(PROFILES[result['smart_profile']][0]))
+            elif result['ready']:
                 self.translations.bind(self.status, 'text', '音效正在运行' if result['active'] else
                     '正在播放原声' if not result['enabled'] else '音效已开启，等待扬声器播放')
             elif result.get('waiting_for_speakers'):
@@ -411,6 +414,8 @@ class Panel(QMainWindow):
                     result['service'] in ('active', 'activating') else '音效服务未运行，请重新启动应用。')
 
     def apply_status(self, result):
+        if self.settings_loaded and self.last_status and result.get('smart_profile') != self.last_status.get('smart_profile'):
+            self.jobs.append((self.backend.settings, 'settings', None, None))
         self.last_status = result
         ready = result['ready']
         if not ready or result['instance'] != self.loaded_pid:
@@ -491,7 +496,7 @@ class Panel(QMainWindow):
         if 'profile' in protected:
             return
         for name, button in self.modes.items():
-            button.setChecked(name == state['profile'])
+            button.setChecked(name == ('Smart' if state.get('smart') else state['profile']))
         for name,slider in self.values.items():
             if name in protected or slider.isSliderDown(): continue
             item=state['settings'][name];slider.setRange(round(item['min']),round(item['max']));slider.setValue(round(item['value']))
@@ -509,7 +514,7 @@ def main():
     socket_name=str(runtime/'nahimic-panel.socket')
     if not lock.tryLock(0):
         socket=QLocalSocket();socket.connectToServer(socket_name)
-        if not socket.waitForConnected(1000):raise RuntimeError("音效窗口已在运行，但无法建立连接")
+        if not socket.waitForConnected(1000):raise RuntimeError("The Nahimic window is already running but could not be reached")
         socket.write(b'show');socket.waitForBytesWritten(1000)
         return
     QLocalServer.removeServer(socket_name);server=QLocalServer()

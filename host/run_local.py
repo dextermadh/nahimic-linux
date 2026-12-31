@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
@@ -15,6 +16,8 @@ from prepare_settings import prepare
 def wine_path(path):
     return 'Z:' + str(path).replace('/', '\\')
 from desktop_audio import DesktopAudio, OutputUnavailable, device_settings, supported_speaker, wine_env, wineserver
+sys.path.append(str(Path(__file__).resolve().parents[1] / 'app'))
+from backend import Backend
 
 BLUETOOTH_DEVICES = r'HKLM\System\ControlSet001\Enum\WINEBTH'
 
@@ -206,7 +209,7 @@ def main():
         capture = start('capture', common + ['--record', '--target', capture_sink, '--properties', f'{{ node.name = {sink}_capture stream.capture.sink = true node.dont-reconnect = true }}', '-'], stdin=subprocess.DEVNULL, stdout=host.stdin)
         host.stdin.close()
         if args.state_dir:
-            desktop = DesktopAudio(work, sink, args.target)
+            desktop = DesktopAudio(work, sink, args.target, Backend().smart_switch)
         deadline = time.monotonic() + 10
         while True:
             initialized = desktop is None or desktop.tick(initializing=True)

@@ -1,1 +1,1 @@
-请阅读并遵循 [AGENTS.md](AGENTS.md)。
+Read and follow [AGENTS.md](AGENTS.md).

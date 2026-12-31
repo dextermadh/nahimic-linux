@@ -20,8 +20,8 @@ def detect():
     sinks = json.loads(pulse("--format=json", "list", "sinks"))
     matches = [s for s in sinks if speaker_endpoint(s)]
     if len(matches) != 1:
-        supported = "、".join(settings.split("_")[0] for settings in SUPPORTED_SPEAKERS.values()) + "、1462CC35"
-        raise RuntimeError(f"未找到受支持的扬声器或线路输出（{supported}）。请选择扬声器输出后重试。")
+        supported = ", ".join(settings.split("_")[0] for settings in SUPPORTED_SPEAKERS.values()) + ", 1462CC35"
+        raise RuntimeError(f"No supported speaker or line output found (supported: {supported}). Select the speaker output and try again.")
     return matches[0]["name"]
 
 

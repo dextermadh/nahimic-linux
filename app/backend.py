@@ -1,4 +1,6 @@
 """Original effect controls and installed application state."""
+from contextlib import contextmanager
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -19,6 +21,18 @@ PROFILES = {
 }
 
 
+@contextmanager
+def profile_lock():
+    """Keep the panel and the Smart service from switching profiles at the same time."""
+    with (RUNTIME / "profile.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def preferences():
+    return json.loads((RUNTIME / "preferences.json").read_text())
+
+
 class Backend:
     def control(self, *args):
         installation = json.loads((DATA / "installation.json").read_text())
@@ -29,14 +43,14 @@ class Backend:
                                 env=wine_env(RUNTIME / "prefix"),
                                 capture_output=True, text=True, timeout=15)
         if result.returncode:
-            raise RuntimeError(result.stderr.strip()[-1200:] or "原厂音效控制失败")
+            raise RuntimeError(result.stderr.strip()[-1200:] or "Original effect control failed")
         return result.stdout
 
     def settings(self):
         output = self.control("--settings")
         profile = re.search(r"(?:global_profile|default_application) id=\S+ name=(\S+)", output)
         if not profile:
-            raise RuntimeError("无法读取当前音效模式")
+            raise RuntimeError("Could not read the current effect profile")
         settings = {}
         for line in output.splitlines():
             match = re.search(r"name=(kSet_\w+) value=([-+\d.eE]+)", line)
@@ -48,26 +62,36 @@ class Backend:
                 if found:
                     item[key] = float(found[1])
             settings[match[1]] = item
-        return {"profile": profile[1], "settings": settings}
+        return {"profile": profile[1], "settings": settings, "smart": preferences().get("smart") is True}
 
     def set_setting(self, name, value):
         self.control("--set-setting", name, str(value))
         state = self.settings()
         if abs(state["settings"][name]["value"] - float(value)) > 1e-5:
-            raise RuntimeError("音效参数未生效")
+            raise RuntimeError("The effect setting was not applied")
         return state
 
     def profile(self, name):
-        self.control("--global-profile", "{" + PROFILES[name][1] + "}")
+        with profile_lock():
+            atomic_json(RUNTIME / "preferences.json", preferences() | {"smart": name == "Smart"})
+            if name != "Smart":
+                self.select_profile(name)
         state = self.settings()
-        if state["profile"] != name:
-            raise RuntimeError("音效模式未生效")
+        if name != "Smart" and state["profile"] != name:
+            raise RuntimeError("The effect profile was not applied")
         return state
 
+    def select_profile(self, name):
+        self.control("--global-profile", "{" + PROFILES[name][1] + "}")
+
+    def smart_switch(self, name):
+        with profile_lock():
+            # The user may have picked a profile while this was waiting.
+            if preferences().get("smart") is True:
+                self.select_profile(name)
+
     def enabled(self, enabled):
-        preferences = json.loads((RUNTIME / "preferences.json").read_text())
-        preferences["enabled"] = bool(enabled)
-        atomic_json(RUNTIME / "preferences.json", preferences)
+        atomic_json(RUNTIME / "preferences.json", preferences() | {"enabled": bool(enabled)})
 
     def volume(self, value):
         target = json.loads((DATA / "installation.json").read_text())["target"]

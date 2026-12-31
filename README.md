@@ -1,44 +1,58 @@
 # Nahimic Linux
 
-**简体中文** | [English](README.en.md)
+**English** | [简体中文](README.zh-CN.md)
 
-在 Linux 上为笔记本扬声器提供 Nahimic 音效。提供音乐、电影、游戏、通话四种模式，低音、人声、高音、环绕、动态压缩和十段均衡器。支持一键开关对比，音量与系统同步，设置自动保存，关闭面板后音效继续运行。
+Nahimic audio effects for laptop speakers on Linux. Includes Music, Movie, Gaming, and Communication profiles; a Smart mode that picks one from the app that is playing; bass, voice, and treble controls; surround sound; volume stabilization; and a ten-band equalizer. Switch between processed and original audio with one click. Volume stays in sync with the system, settings are saved automatically, and effects keep running after you close the panel.
 
-这是独立的社区项目，与 Nahimic、A-Volute、SteelSeries 及电脑厂商无隶属关系，也未获其认可或赞助。名称、商标和原厂资源归各自权利人所有。
+This is an independent community project. It is not affiliated with, endorsed by, or sponsored by Nahimic, A-Volute, SteelSeries, or PC manufacturers. Names, trademarks, and original assets belong to their respective owners.
 
-*An independent community project, not affiliated with, endorsed by, or sponsored by Nahimic, A-Volute, SteelSeries, or PC manufacturers.*
+![Nahimic Linux control panel](docs/panel.png)
 
-![Nahimic Linux 控制面板](docs/panel.png)
+*The app supports 12 interface languages.*
 
-## 安装
+## Install
 
-Arch Linux 及衍生发行版：
+On Arch Linux and derivatives:
 
 ```sh
 yay -S nahimic-linux
 ```
 
-也可以使用 `paru -S nahimic-linux`。安装会自动下载所需运行组件、匹配扬声器并启动音效。安装完成后，从应用菜单打开 **Nahimic 音效**，或运行 `nahimic`。首次准备运行环境需要一定时间。
+Alternatively, use `paru -S nahimic-linux`. On Arch, installation downloads the required runtime components, identifies supported speakers, and starts the audio service. Open **Nahimic** from your application menu or run `nahimic`. Initial runtime setup may take a moment.
 
-目前已验证机械革命无界 14X Pro（Senary 声卡，子系统 ID `1D05E022`）、机械革命 XINGYAO Series P916F（Realtek ALC256，子系统 ID `1D05E004`）、Lenovo LOQ 15IRX9（Realtek ALC257，子系统 ID `17AA3CB2`）、MSI Vector GP68HX 13VH（Realtek ALC274，子系统 ID `146213E1`）、Lenovo IdeaPad Gaming 3 15ACH6（82K2，Realtek ALC257，子系统 ID `17AA38D4`）与机械革命苍龙 16 Pro（Senary SN6140，子系统 ID `1D05304A`）的内置扬声器。需要 x86_64、PipeWire、PipeWire Pulse、WirePlumber 0.5 或更新版本，以及 systemd 用户会话。界面使用 Qt，支持 KDE、GNOME 及其他提供上述组件的桌面环境。音效自动附着于内置扬声器，系统中照常选择真实输出设备。切换到耳机、蓝牙或 HDMI 时使用对应设备的原有音频路径；切回扬声器后自动恢复音效。
+On Fedora, build and install an RPM from this repository:
 
-**Lenovo LOQ 15IRX10（83JE）** 使用 Realtek ALC257（子系统 ID `17AA3DCB`），其专用扬声器配置已与联想 DS575151 逐文件核对。详见[初步实机验证记录](docs/loq-15irx10.md)。
+```sh
+sudo dnf install rpm-build systemd-rpm-macros make gcc mingw64-gcc-c++ mingw64-winpthreads-static pulseaudio-libs-devel cabextract
+make rpm
+sudo dnf install ./rpmbuild/RPMS/x86_64/nahimic-linux-*.rpm
+```
 
-## 使用 AI 助手安装或适配
+Then open **Nahimic** from the application menu, which starts the audio service. The RPM contains Nahimic's proprietary runtime, so keep it for your own use. To remove it, run `sudo dnf remove nahimic-linux`; saved settings stay in `~/.local/share/nahimic-linux/`.
 
-可将以下内容发送给 Claude Code、Codex 等 AI 编程助手：
+Currently tested on the built-in speakers of the **MECHREVO Wujie 14X Pro (机械革命无界 14X Pro)** with Senary audio, subsystem ID `1D05E022`, the **MECHREVO XINGYAO Series P916F** with Realtek ALC256, subsystem ID `1D05E004`, the **Lenovo LOQ 15IRX9 (83DV)** with Realtek ALC257, subsystem ID `17AA3CB2`, the **MSI Vector GP68HX 13VH (MS-15M1)** with Realtek ALC274, subsystem ID `146213E1`, the **Lenovo IdeaPad Gaming 3 15ACH6 (82K2)** with Realtek ALC257, subsystem ID `17AA38D4`, and the **MECHREVO CANGLONG 16 Pro (机械革命苍龙 16 Pro)** with Senary SN6140, subsystem ID `1D05304A`. Requires x86_64 Linux, PipeWire, PipeWire Pulse, WirePlumber 0.5 or newer, and a systemd user session. The Qt interface works with KDE, GNOME, and other desktop environments that provide these components. Effects attach automatically to the built-in speakers while you select real output devices as usual. Headphones, Bluetooth devices, and HDMI outputs use their own audio paths. Effects resume automatically when the speakers return.
 
-> 阅读 https://github.com/wearzdk/nahimic-linux ，按照 AGENTS.md 检查我的系统和声卡，安装并验证 Nahimic Linux。若型号不一致，请检查现有设备配置，完成本机测试后提交 PR，帮助更多人使用。
+The **Lenovo LOQ 15IRX10 (83JE)** uses Realtek ALC257, subsystem ID `17AA3DCB`. Its speaker settings match Lenovo DS575151 byte for byte. See the [initial validation results](docs/loq-15irx10.md).
 
-以下说明供 AI 助手、维护者及需要排查问题的用户参考。
+The **Lenovo LOQ 15IRH8 (82XV)** uses Realtek ALC257, subsystem ID `17AA3BF2`. Its own speaker settings come from the same Lenovo cabinet as the 15IRX10. Playback on the physical speakers has not been validated yet.
 
-## 使用与排查
+## Recommended: let an AI assistant install or adapt it
 
-面板顶部的开关可即时切换音效与原声。点击「均衡器」打开十段调节窗口；在「设置」中调整开机启动和界面语言。窗口支持拖动标题栏、双击最大化及拖动边缘缩放。
+Send this prompt to Claude Code, Codex, or another AI coding assistant:
 
-界面支持简体中文、繁体中文、英语、日语、韩语、德语、法语、西班牙语、葡萄牙语、意大利语、俄语和土耳其语。默认跟随系统语言，也可手动选择；切换立即生效并自动保存，不影响正在播放的音效。不支持的系统语言使用英语。
+> Read https://github.com/wearzdk/nahimic-linux and follow AGENTS.md to inspect my system and audio hardware, install Nahimic Linux, and verify that it works. If my laptop model differs, inspect the available device configurations and test an adaptation on my machine. Once verified, submit a pull request to help other users.
 
-翻译文件位于 `app/locales/`。欢迎修正用词或贡献新语言；新增翻译须包含现有全部条目与格式占位符，并检查长文本在最小窗口下的显示。
+The remaining instructions are primarily for AI assistants, maintainers, and users troubleshooting an installation.
+
+## Usage and troubleshooting
+
+The power control at the top switches between audio effects and original audio. Open **Equalizer** for the ten-band controls, or **Settings** to configure startup and interface language. Changes appear immediately while the app applies and confirms them in the background. If a write fails, the panel reads the current state and displays an error.
+
+The app uses a custom title bar: drag it to move the window, double-click to maximize or restore, and drag the window edges to resize.
+
+Supported interface languages: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, German, French, Spanish, Portuguese, Italian, Russian, and Turkish. The app follows the system language by default, with English used for unsupported locales. You can also select a language manually. Changes take effect immediately, persist between launches, and do not interrupt audio processing.
+
+Translations are in [app/locales/](app/locales/). Corrections and new languages are welcome. New translations should include every existing message and preserve its format placeholders. Check that longer text fits at the minimum window size.
 
 ```sh
 nahimic --status
@@ -46,11 +60,11 @@ systemctl --user status nahimic.service
 journalctl --user -u nahimic.service -b
 ```
 
-音效开关只控制内置扬声器；系统默认输出和应用单独选择的设备由系统管理。设置保存在 `${XDG_DATA_HOME:-~/.local/share}/nahimic-linux/`。
+The effects switch applies only to the built-in speakers. Your system manages the default output and each application’s device selection. Settings are stored in `${XDG_DATA_HOME:-~/.local/share}/nahimic-linux/`.
 
-## 构建与安装
+## Build and install from source
 
-AUR 的 `PKGBUILD` 位于 `packaging/`。构建依赖 MinGW-w64 GCC、C 编译器、pkg-config、libpulse、Python 和 cabextract。运行依赖 Wine、PySide6、PipeWire、PipeWire Pulse、WirePlumber 0.5+、libpulse、systemd。
+The AUR build recipe is in [packaging/PKGBUILD](packaging/PKGBUILD). Build dependencies include MinGW-w64 GCC, a C compiler, pkg-config, libpulse, Python, and cabextract. Runtime dependencies include Wine, PySide6, PipeWire, PipeWire Pulse, WirePlumber 0.5+, libpulse, and systemd. The PKGBUILD contains the complete package dependency lists.
 
 ```sh
 git clone https://aur.archlinux.org/nahimic-linux.git
@@ -58,16 +72,24 @@ cd nahimic-linux
 makepkg -si
 ```
 
-构建会从 Microsoft Update 和 Nahimic 官方支持站点获取固定版本组件，并验证归档及实际使用文件的 SHA-256。界面与宿主程序通过 `make` 构建，`make DESTDIR=/tmp/nahimic-stage install` 可检查系统包目录布局。完整安装以 PKGBUILD 为准。
+The build downloads pinned runtime components from Microsoft Update and the official Nahimic support site, then verifies SHA-256 hashes for the archives and the runtime files used by the application. Run `make` to build the native host components. To inspect the installation layout without installing into the system, run `make DESTDIR=/tmp/nahimic-stage install`. Use the PKGBUILD for a complete installation, including runtime components.
 
-## MSI MEG X570 UNIFY 线路输出
+## MSI MEG X570 UNIFY Line Out
 
-MSI MEG X570 UNIFY（MS-7C35，Realtek ALC1220，子系统 ID `1462CC35`）使用原厂 APO3 运行组件与 `Generic_ExternalSpeakers` 配置。仅匹配 `HDA:10ec1220,1462cc35,` 和 `analog-output-lineout` 端口；插入耳机时旁路音效，HDMI 等其他输出保持原有路径，不套用笔记本扬声器配置。
+The MSI MEG X570 UNIFY (MS-7C35), Realtek ALC1220 with subsystem ID
+`1462CC35`, uses the vendor APO3 runtime and its `Generic_ExternalSpeakers`
+profile. Support is restricted to `HDA:10ec1220,1462cc35,` and the
+`analog-output-lineout` port. Plugging in headphones bypasses the effects;
+HDMI and other outputs retain their normal paths. No laptop tuning is applied.
 
-APO3 文件来自现有固定版本恢复工具归档，与 APO4 的运行组件、原厂设置分开保存。控制面板保持现有操作，APO3 的 Clarity 对应人声调节。
+The build extracts APO3 files from the same pinned restore-tool archive as the
+existing settings. APO3 and APO4 keep separate runtime files and factory
+settings. The control panel uses the same controls; APO3 Clarity maps to Voice.
 
-## 贡献设备适配
+## Contribute device support
 
-请先阅读 [AGENTS.md](AGENTS.md)。提交机器型号、声卡硬件 ID、PipeWire 输出信息，以及音效开关、参数保存、服务重启和连续播放的测试结果。每个型号使用与硬件匹配的配置，新增支持以本机验证为依据。
+Read [AGENTS.md](AGENTS.md) first. Include your laptop model, audio hardware IDs, PipeWire output information, and results from testing effect switching, settings persistence, service restarts, and continuous playback. Each model needs a configuration matching its hardware. New device support should be verified on the actual machine before submitting a pull request.
 
-本项目为社区维护项目，未与 Nahimic、SteelSeries 或电脑厂商建立隶属关系。项目代码使用 MIT 许可证；下载的运行组件适用其原有许可。Nahimic 名称及相关商标归其权利人所有。
+## License and attribution
+
+The community application and host code use the [MIT license](LICENSE). Downloaded runtime components retain their [upstream licensing terms](packaging/LicenseRef-Nahimic); original interface artwork is covered by its [attribution notice](app/assets/NOTICE.txt), not the community code's MIT license. Nahimic and other names and trademarks belong to their respective owners.
